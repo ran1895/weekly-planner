@@ -55,7 +55,6 @@ export function BlockChip({ block, col, cols, slotH }: Props) {
     };
 
     el.setPointerCapture(e.pointerId);
-    usePlanner.getState().select(block.id);
 
     if (handle) usePlanner.getState().beginTx();
 
@@ -177,6 +176,10 @@ export function BlockChip({ block, col, cols, slotH }: Props) {
       onPointerCancel={finish}
       onContextMenu={onContextMenu}
       onDoubleClick={onDoubleClick}
+      // 只有键盘 Tab 聚焦才选中（鼠标点击不选中，避免误触）
+      onFocus={(e) => {
+        if (e.currentTarget.matches(':focus-visible')) usePlanner.getState().select(block.id);
+      }}
       data-id={block.id}
       tabIndex={0}
       role="button"

@@ -46,10 +46,10 @@ export function TimeGrid({ dates, slotH }: Props) {
     else byDate.set(b.date, [b]);
   }
 
-  const onCreate = (e: React.PointerEvent<HTMLDivElement>, date: string) => {
+  // 双击空白格子才新建：滑动时的误触不会再凭空造出任务
+  const onCreate = (e: React.MouseEvent<HTMLDivElement>, date: string) => {
     if (e.button !== 0) return;
     if (e.target !== e.currentTarget) return;
-    // 阻止浏览器把焦点挪到网格上，否则新建的原地输入框刚挂载就失焦
     e.preventDefault();
     const rect = e.currentTarget.getBoundingClientRect();
     const slot = clamp(Math.floor((e.clientY - rect.top) / slotH), 0, SLOTS_PER_DAY - 1);
@@ -101,7 +101,7 @@ export function TimeGrid({ dates, slotH }: Props) {
                 key={d}
                 className={['day-col', isToday(d) && 'today', isWeekend(d) && 'weekend'].filter(Boolean).join(' ')}
                 data-date={d}
-                onPointerDown={(e) => onCreate(e, d)}
+                onDoubleClick={(e) => onCreate(e, d)}
               >
                 {positioned.map(({ block, col, cols }) => (
                   <BlockChip key={block.id} block={block} col={col} cols={cols} slotH={slotH} />

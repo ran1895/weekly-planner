@@ -58,9 +58,10 @@ export function DaySidebar() {
       <div className="side-section side-tips">
         <div className="side-title">操作提示</div>
         <ul>
-          <li>点空白格子：新建 1 小时任务</li>
+          <li>双击空白格子：新建 1 小时任务</li>
           <li>拖动块体：移动 · 拖上下边：改时长</li>
           <li>双击 / 右击 / 长按：编辑面板</li>
+          <li>复制上周：把上周安排整周搬过来</li>
           <li>Ctrl+Z 撤销 · 方向键微调</li>
         </ul>
       </div>

@@ -21,7 +21,7 @@ function nudge(block: Block, dayDelta: number, slotDelta: number) {
 
 const Hints = () => (
   <div className="hints">
-    <span>点空格新建</span>
+    <span>双击空格新建</span>
     <span className="hints-dot" />
     <span>拖动移动 · 拖边改时长</span>
     <span className="hints-dot" />

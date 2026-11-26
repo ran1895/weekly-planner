@@ -87,6 +87,8 @@ button { font-family: inherit; }
 .btn.ghost { border-color: transparent; background: transparent; color: var(--text-2); }
 .btn.ghost:hover { background: var(--surface-2); color: var(--text); }
 .btn.ghost.active { background: var(--accent-soft); color: var(--accent); }
+.copy-btn { display: inline-flex; align-items: center; gap: 6px; }
+.copy-btn svg { opacity: 0.75; }
 .btn.danger { color: var(--danger); border-color: transparent; background: transparent; }
 .btn.danger:hover { background: #fdecea; }
 
@@ -548,6 +550,10 @@ button { font-family: inherit; }
   .brand-name { display: none; }
   .toolbar { gap: 8px; padding: 8px 10px; }
   .hints { display: none; }
+}
+
+@media (max-width: 720px) {
+  .copy-btn { display: none; }
 }
 
 @media (max-width: 560px) {

@@ -67,14 +67,25 @@ export function DataMenu() {
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
-        title="数据与备份"
-        aria-label="数据与备份"
+        title="更多操作"
+        aria-label="更多操作"
       >
         <Dots />
       </button>
 
       {open && (
         <div className="menu-pop" role="menu">
+          <button
+            role="menuitem"
+            className="menu-item"
+            onClick={() => {
+              usePlanner.getState().copyPreviousWeek();
+              setOpen(false);
+            }}
+          >
+            复制上周
+          </button>
+          <div className="menu-sep" />
           <button role="menuitem" className="menu-item" onClick={onExport}>
             导出备份 (.json)
           </button>

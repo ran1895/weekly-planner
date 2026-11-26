@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { Block, ColorKey, Slot } from '../lib/types';
-import { SLOTS_PER_DAY, addDays, clamp, parseKey, todayKey } from '../lib/time';
+import { SLOTS_PER_DAY, addDays, clamp, parseKey, startOfWeek, todayKey } from '../lib/time';
 import { loadState } from '../lib/storage';
 
 export type ViewMode = 'week' | 'day';
@@ -64,6 +64,8 @@ export interface PlannerState {
   clearToast: () => void;
   /** 整体替换（导入备份），可撤销 */
   replaceBlocks: (blocks: Block[]) => void;
+  /** 把当前所看这一周的上一周任务整周复制过来 */
+  copyPreviousWeek: () => void;
 
   seedDemo: (transient?: boolean) => void;
 }
@@ -247,7 +249,7 @@ export const usePlanner = create<PlannerState>()((set, get) => {
 
     closeEditor: () => {
       if (!get().editingId) return;
-      set({ editingId: null, editorAnchor: null });
+      set({ editingId: null, editorAnchor: null, selectedId: null });
       get().endTx();
     },
 
@@ -293,6 +295,49 @@ export const usePlanner = create<PlannerState>()((set, get) => {
         editingId: null,
         editorAnchor: null,
       });
+    },
+
+    copyPreviousWeek: () => {
+      const s = get();
+      const targetStart = startOfWeek(s.focusDate, s.weekStartsOn);
+      const targetEnd = addDays(targetStart, 6);
+      const srcStart = addDays(targetStart, -7);
+      const srcEnd = addDays(targetStart, -1);
+
+      const src = s.blocks.filter((b) => b.date >= srcStart && b.date <= srcEnd);
+      if (src.length === 0) {
+        s.showToast('上一周没有可复制的任务');
+        return;
+      }
+
+      const occupied = s.blocks.filter((b) => b.date >= targetStart && b.date <= targetEnd);
+      const next = [...s.blocks];
+      let copied = 0;
+      let skipped = 0;
+
+      for (const b of src) {
+        const date = addDays(b.date, 7);
+        // 只跟「目标周原有的」块比冲突：源周内部的重叠要原样保留
+        const clash = occupied.some(
+          (o) => o.date === date && o.start < b.start + b.span && b.start < o.start + o.span,
+        );
+        if (clash) {
+          skipped += 1;
+          continue;
+        }
+        next.push({ ...b, id: uid(), date, done: false });
+        copied += 1;
+      }
+
+      if (copied > 0) commit(next);
+
+      if (copied === 0) {
+        s.showToast(`上一周 ${src.length} 个任务的位置都已被占用，没有复制`);
+      } else if (skipped > 0) {
+        s.showToast(`已复制 ${copied} 个，跳过 ${skipped} 个（该时段已有安排）`);
+      } else {
+        s.showToast(`已复制 ${copied} 个任务 · Ctrl+Z 可撤销`);
+      }
     },
 
     seedDemo: (transient = true) => {

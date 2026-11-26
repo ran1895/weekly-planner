@@ -138,6 +138,20 @@ const rectOf = (text) =>
 const target1 = await rectOf('产品方案撰写');
 check('找到目标块', !!target1, JSON.stringify(target1));
 
+// 防误触：单击块不该有任何反应
+await click(target1.x, target1.y);
+await sleep(250);
+const afterSingle = await evaluate(`({
+  panel: !!document.querySelector('.panel'),
+  selected: document.querySelectorAll('.block.selected').length,
+  blocks: document.querySelectorAll('.block').length,
+})`);
+check(
+  '单击块无反应（无面板/无选中）',
+  afterSingle.panel === false && afterSingle.selected === 0,
+  JSON.stringify(afterSingle),
+);
+
 await doubleClick(target1.x, target1.y);
 await sleep(250);
 
@@ -208,12 +222,17 @@ const empty = await evaluate(`(() => {
 
 const countBefore = await evaluate('document.querySelectorAll(".block").length');
 await click(empty.x, empty.y);
-await sleep(150);
+await sleep(200);
+check('单击空白不新建', (await evaluate('document.querySelectorAll(".block").length')) === countBefore);
+check('单击空白不出输入框', (await evaluate('!!document.querySelector(".block-input")')) === false);
+
+await doubleClick(empty.x, empty.y);
+await sleep(250);
 const inline = await evaluate(`(() => {
   const i = document.querySelector('.block-input');
   return i ? { focused: document.activeElement === i } : null;
 })()`);
-check('点空白新建并进入原地输入', !!inline && inline.focused === true, JSON.stringify(inline));
+check('双击空白新建并进入原地输入', !!inline && inline.focused === true, JSON.stringify(inline));
 
 await send('Input.insertText', { text: '晚间复盘' });
 await key('Enter', 'Enter', 13);
@@ -275,8 +294,8 @@ const spot = await evaluate(`(() => {
   const r = col.getBoundingClientRect();
   return { x: r.left + r.width / 2, y: r.top + 28 * 20 + 6 };
 })()`);
-await click(spot.x, spot.y);
-await sleep(150);
+await doubleClick(spot.x, spot.y);
+await sleep(250);
 await send('Input.insertText', { text: '持久化测试' });
 await key('Enter', 'Enter', 13);
 await sleep(500);
@@ -419,6 +438,40 @@ await shot('toast');
 await key('z', 'KeyZ', 90, 2);
 await sleep(300);
 check('导入可撤销', (await evaluate('document.querySelectorAll(".block").length')) === 1);
+
+// ---- 复制上周 ----
+await send('Page.navigate', { url: 'http://127.0.0.1:4173/?demo=1' });
+await waitBlocks();
+await sleep(400);
+
+await evaluate(`document.querySelectorAll('.toolbar-nav .icon-btn')[1].click()`);
+await sleep(400);
+const nextWeekEmpty = await evaluate('document.querySelectorAll(".block").length');
+check('切到下一周时为空', nextWeekEmpty === 0, String(nextWeekEmpty));
+
+await evaluate(`document.querySelector('.copy-btn').click()`);
+await sleep(500);
+const copied = await evaluate(`({
+  count: document.querySelectorAll('.block').length,
+  toast: document.querySelector('.toast')?.textContent ?? null,
+})`);
+check('复制上周生成整周任务', copied.count === 23, JSON.stringify(copied));
+check('复制有文字提示', (copied.toast || '').includes('已复制'), copied.toast);
+await shot('copied');
+
+// 再复制一次，全部应被跳过
+await evaluate(`document.querySelector('.copy-btn').click()`);
+await sleep(400);
+const again = await evaluate(`({
+  count: document.querySelectorAll('.block').length,
+  toast: document.querySelector('.toast')?.textContent ?? null,
+})`);
+check('重复复制不会叠加', again.count === 23, JSON.stringify(again));
+check('重复复制提示没有复制', (again.toast || '').includes('没有复制'), again.toast);
+
+await key('z', 'KeyZ', 90, 2);
+await sleep(300);
+check('复制可撤销', (await evaluate('document.querySelectorAll(".block").length')) === 0);
 
 // ---- 深色 / 窄屏视觉回归 ----
 async function waitBlocks() {

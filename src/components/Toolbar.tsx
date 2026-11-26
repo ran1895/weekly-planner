@@ -71,6 +71,15 @@ export function Toolbar() {
         </button>
       </div>
 
+      <button
+        className="btn ghost copy-btn"
+        onClick={() => usePlanner.getState().copyPreviousWeek()}
+        title="把上一周的任务整周复制到当前显示的这一周"
+      >
+        <Icon d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2M6 8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z" />
+        复制上周
+      </button>
+
       <div className="period">
         <span className="period-main">{periodMain}</span>
         <span className="period-sub">{periodSub}</span>
