@@ -90,7 +90,8 @@ export const usePlanner = create<PlannerState>()((set, get) => {
 
   return {
     blocks: persisted?.blocks ?? [],
-    focusDate: persisted?.focusDate ?? todayKey(),
+    // 每次打开都落在「当前周」，不沿用上次停留的那一周
+    focusDate: todayKey(),
     view: persisted?.view ?? 'week',
     weekStartsOn: persisted?.weekStartsOn ?? 1,
     roomy: persisted?.roomy ?? false,

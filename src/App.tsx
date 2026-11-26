@@ -44,10 +44,10 @@ export default function App() {
   useEffect(() => {
     if (demo) return;
     const timer = window.setTimeout(() => {
-      saveState({ version: 1, blocks, focusDate, view, weekStartsOn, roomy });
+      saveState({ version: 1, blocks, view, weekStartsOn, roomy });
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [blocks, focusDate, view, weekStartsOn, roomy, demo]);
+  }, [blocks, view, weekStartsOn, roomy, demo]);
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('demo') === '1') {

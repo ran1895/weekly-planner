@@ -6,7 +6,6 @@ const KEY = 'week-planner.v1';
 export interface Persisted {
   version: 1;
   blocks: Block[];
-  focusDate: string;
   view: ViewMode;
   weekStartsOn: 0 | 1;
   roomy: boolean;

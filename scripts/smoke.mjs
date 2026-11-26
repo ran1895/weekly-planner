@@ -473,6 +473,18 @@ await key('z', 'KeyZ', 90, 2);
 await sleep(300);
 check('复制可撤销', (await evaluate('document.querySelectorAll(".block").length')) === 0);
 
+// 停留在「下周」时刷新，应该回到本周而不是原地
+check(
+  '翻到下周后今天列不在视野',
+  (await evaluate('document.querySelectorAll(".day-col.today").length')) === 0,
+);
+await send('Page.reload');
+await sleep(1000);
+check(
+  '刷新后自动回到本周',
+  (await evaluate('document.querySelectorAll(".day-col.today").length')) === 1,
+);
+
 // ---- 深色 / 窄屏视觉回归 ----
 async function waitBlocks() {
   for (let i = 0; i < 80; i++) {
