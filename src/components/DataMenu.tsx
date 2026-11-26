@@ -96,6 +96,7 @@ export function DataMenu() {
           <button role="menuitem" className="menu-item" onClick={onDemo}>
             载入示例数据
           </button>
+          <div className="menu-foot">版本 {__BUILD__}</div>
         </div>
       )}
 

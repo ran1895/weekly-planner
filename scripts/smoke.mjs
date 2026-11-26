@@ -485,23 +485,44 @@ check(
   (await evaluate('document.querySelectorAll(".day-col.today").length')) === 1,
 );
 
-// ---- 左上角快速新建 ----
+// ---- 左上角快速新建（带时间选择）----
 await evaluate(`document.querySelector('.quick-btn').click()`);
 await sleep(250);
-check('快速新建输入框出现', (await evaluate('!!document.querySelector(".quick-input")')) === true);
+const qa = await evaluate(`({
+  input: !!document.querySelector('.quick-input'),
+  date: document.querySelector('.quick-row input[type=date]')?.value ?? null,
+  time: document.querySelector('.quick-pop input[type=time]')?.value ?? null,
+})`);
+check('快速新建面板含日期与时间', qa.input && !!qa.date && !!qa.time, JSON.stringify(qa));
+
+const targetDate = await evaluate(`document.querySelectorAll('.day-col')[2].dataset.date`);
+await evaluate(`(() => {
+  const set = (el, v) => {
+    const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    d.set.call(el, v);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  set(document.querySelector('.quick-row input[type=date]'), ${JSON.stringify(targetDate)});
+  set(document.querySelector('.quick-pop input[type=time]'), '15:00');
+})()`);
+await sleep(150);
 
 await send('Input.insertText', { text: '写周报' });
 await key('Enter', 'Enter', 13);
 await sleep(350);
 
-const quick = await evaluate(`({
-  has: [...document.querySelectorAll('.block')].some(b => b.textContent.includes('写周报')),
-  toast: document.querySelector('.toast')?.textContent ?? null,
-  stillOpen: !!document.querySelector('.quick-input'),
-})`);
-check('快速新建插入任务块', quick.has === true, JSON.stringify(quick));
-check('快速新建提示落点', (quick.toast || '').includes('已添加到'), quick.toast);
-check('回车后保持打开便于连续录入', quick.stillOpen === true);
+const placed = await evaluate(`(() => {
+  const el = [...document.querySelectorAll('.block')].find(b => b.textContent.includes('写周报'));
+  if (!el) return null;
+  return { date: el.parentElement.dataset.date, top: el.style.top, toast: document.querySelector('.toast')?.textContent ?? null };
+})()`);
+check(
+  '快速新建按指定日期与时间落位',
+  placed?.date === targetDate && placed?.top === '601px',
+  JSON.stringify(placed),
+);
+check('快速新建提示落点', (placed?.toast || '').includes('已添加到'), placed?.toast);
+check('回车后保持打开便于连续录入', (await evaluate('!!document.querySelector(".quick-input")')) === true);
 await shot('quick-add');
 
 await key('Escape', 'Escape', 27);
@@ -537,15 +558,19 @@ await shot('mobile');
 const narrow = await evaluate(`(() => {
   const el = document.querySelector('.grid-scroll');
   const tb = document.querySelector('.toolbar');
+  const qb = document.querySelector('.quick-btn');
+  const qr = qb ? qb.getBoundingClientRect() : null;
   return {
     hScroll: el.scrollWidth > el.clientWidth,
     chart: document.querySelectorAll('.head-cell').length,
     toolbarFits: tb.scrollWidth <= tb.clientWidth + 1,
     toolbarH: tb.getBoundingClientRect().height,
+    quickVisible: !!qr && qr.width > 0 && qr.left >= 0 && qr.right <= innerWidth + 1,
   };
 })()`);
 check('窄屏周视图横向滚动兜底', narrow.hScroll === true && narrow.chart === 7, JSON.stringify(narrow));
 check('窄屏工具栏不溢出', narrow.toolbarFits === true && narrow.toolbarH < 70, JSON.stringify(narrow));
+check('窄屏下加号可见可点', narrow.quickVisible === true, JSON.stringify(narrow));
 
 const failed = results.filter((r) => !r.ok);
 console.log(`\n${results.length - failed.length}/${results.length} 通过`);

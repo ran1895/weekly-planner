@@ -124,7 +124,7 @@ button { font-family: inherit; }
   position: absolute;
   left: 0;
   top: calc(100% + 8px);
-  width: min(320px, calc(100vw - 24px));
+  width: min(336px, calc(100vw - 24px));
   padding: 10px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -145,7 +145,27 @@ button { font-family: inherit; }
   outline: none;
 }
 .quick-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+.quick-row { display: flex; gap: 6px; margin-top: 7px; }
+.quick-field {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 12.5px;
+  font-family: inherit;
+  background: var(--surface);
+  color: var(--text);
+  outline: none;
+}
+.quick-field:focus { border-color: var(--accent); }
+
+.quick-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 7px; }
 .quick-hint { margin-top: 7px; font-size: 11px; color: var(--text-3); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); filter: brightness(1.06); }
+.btn.primary:disabled { opacity: 0.45; cursor: default; }
 
 /* ---------- 数据菜单 ---------- */
 
@@ -178,6 +198,14 @@ button { font-family: inherit; }
 }
 .menu-item:hover { background: var(--surface-2); }
 .menu-sep { height: 1px; background: var(--border); margin: 4px 6px; }
+.menu-foot {
+  margin: 5px 6px 2px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  font-size: 10.5px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
 
 /* ---------- 轻提示 ---------- */
 

@@ -66,8 +66,15 @@ export interface PlannerState {
   replaceBlocks: (blocks: Block[]) => void;
   /** 把当前所看这一周的上一周任务整周复制过来 */
   copyPreviousWeek: () => void;
-  /** 快速新建：塞进目标日第一个空档，返回落点 */
-  addQuick: (title: string) => { date: string; start: number } | null;
+  /** 快速新建的默认落点：哪天、哪个槽位 */
+  quickDefaults: () => { date: string; start: number };
+  /** 按给定时间新建；时间越界会自动收敛 */
+  addQuick: (input: {
+    title: string;
+    date: string;
+    start: number;
+    span: number;
+  }) => { date: string; start: number } | null;
 
   seedDemo: (transient?: boolean) => void;
 }
@@ -314,26 +321,33 @@ export const usePlanner = create<PlannerState>()((set, get) => {
       });
     },
 
-    addQuick: (title) => {
+    quickDefaults: () => {
       const s = get();
       const weekStart = startOfWeek(s.focusDate, s.weekStartsOn);
       const weekEnd = addDays(weekStart, 6);
       const today = todayKey();
       const date =
         s.view === 'day' ? s.focusDate : today >= weekStart && today <= weekEnd ? today : weekStart;
+      return { date, start: nextFreeSlot(s.blocks, date, 2) };
+    },
 
-      const span = 2; // 默认 1 小时
-      const start = nextFreeSlot(s.blocks, date, span);
+    addQuick: ({ title, date, start, span }) => {
+      const s = get();
+      const text = title.trim();
+      if (!text) return null;
+
+      const safeSpan = clamp(span, 1, SLOTS_PER_DAY);
+      const safeStart = clamp(start, 0, SLOTS_PER_DAY - safeSpan);
       const block: Block = {
         id: uid(),
         date,
-        start,
-        span,
-        title: title.slice(0, 200),
+        start: safeStart,
+        span: safeSpan,
+        title: text.slice(0, 200),
         color: 'work',
       };
       commit([...s.blocks, block]);
-      return { date, start };
+      return { date, start: safeStart };
     },
 
     copyPreviousWeek: () => {
