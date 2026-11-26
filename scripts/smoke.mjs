@@ -572,6 +572,30 @@ check('窄屏周视图横向滚动兜底', narrow.hScroll === true && narrow.cha
 check('窄屏工具栏不溢出', narrow.toolbarFits === true && narrow.toolbarH < 70, JSON.stringify(narrow));
 check('窄屏下加号可见可点', narrow.quickVisible === true, JSON.stringify(narrow));
 
+// 窄屏没有工具栏的行高按钮，必须能从 ⋯ 菜单切换
+await evaluate(`document.querySelector('.menu .icon-btn').click()`);
+await sleep(250);
+check(
+  '窄屏菜单里有行高选项',
+  (await evaluate(
+    `[...document.querySelectorAll('.menu-item')].some(b => b.textContent.includes('行高'))`,
+  )) === true,
+);
+const slotBefore = await evaluate(
+  `getComputedStyle(document.querySelector('.grid-inner')).getPropertyValue('--slot-h').trim()`,
+);
+await evaluate(
+  `[...document.querySelectorAll('.menu-item')].find(b => b.textContent.includes('行高')).click()`,
+);
+await sleep(300);
+const slotAfter = await evaluate(
+  `getComputedStyle(document.querySelector('.grid-inner')).getPropertyValue('--slot-h').trim()`,
+);
+check('菜单切换行高生效', slotBefore !== slotAfter, `${slotBefore} -> ${slotAfter}`);
+await shot('mobile-menu');
+await key('Escape', 'Escape', 27);
+await sleep(150);
+
 const failed = results.filter((r) => !r.ok);
 console.log(`\n${results.length - failed.length}/${results.length} 通过`);
 if (failed.length) {

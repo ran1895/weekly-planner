@@ -17,6 +17,8 @@ export function DataMenu() {
 
   const blocks = usePlanner((s) => s.blocks);
   const showToast = usePlanner((s) => s.showToast);
+  const roomy = usePlanner((s) => s.roomy);
+  const toggleRoomy = usePlanner((s) => s.toggleRoomy);
 
   useEffect(() => {
     if (!open) return;
@@ -84,6 +86,9 @@ export function DataMenu() {
             }}
           >
             复制上周
+          </button>
+          <button role="menuitem" className="menu-item" onClick={toggleRoomy}>
+            行高 · {roomy ? '宽松' : '紧凑'}
           </button>
           <div className="menu-sep" />
           <button role="menuitem" className="menu-item" onClick={onExport}>
