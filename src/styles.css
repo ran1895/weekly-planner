@@ -109,6 +109,44 @@ button { font-family: inherit; }
 .icon-btn:disabled { opacity: 0.32; cursor: default; }
 .icon-btn.active { background: var(--accent-soft); color: var(--accent); }
 
+/* ---------- 快速新建 ---------- */
+
+.quick { position: relative; }
+.quick-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-2);
+}
+.quick-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.quick-btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+.quick-pop {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 8px);
+  width: min(320px, calc(100vw - 24px));
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  box-shadow: var(--shadow-md);
+  z-index: 95;
+  animation: panel-in 0.12s ease-out;
+}
+.quick-input {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-family: inherit;
+  background: var(--surface);
+  color: var(--text);
+  outline: none;
+}
+.quick-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.quick-hint { margin-top: 7px; font-size: 11px; color: var(--text-3); }
+
 /* ---------- 数据菜单 ---------- */
 
 .menu { position: relative; }

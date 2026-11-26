@@ -66,12 +66,28 @@ export interface PlannerState {
   replaceBlocks: (blocks: Block[]) => void;
   /** 把当前所看这一周的上一周任务整周复制过来 */
   copyPreviousWeek: () => void;
+  /** 快速新建：塞进目标日第一个空档，返回落点 */
+  addQuick: (title: string) => { date: string; start: number } | null;
 
   seedDemo: (transient?: boolean) => void;
 }
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 const MAX_UNDO = 50;
+
+/** 找一天里第一个能放下 span 个槽位的空档，从 09:00 开始往后扫 */
+function nextFreeSlot(blocks: Block[], date: string, span: number): number {
+  const day = blocks.filter((b) => b.date === date);
+  const taken = (s: number) => day.some((b) => s < b.start + b.span && b.start < s + span);
+
+  for (let s = 18; s + span <= SLOTS_PER_DAY; s++) {
+    if (!taken(s)) return s;
+  }
+  for (let s = 0; s < 18 && s + span <= SLOTS_PER_DAY; s++) {
+    if (!taken(s)) return s;
+  }
+  return Math.max(0, SLOTS_PER_DAY - span);
+}
 
 const persisted = loadState();
 
@@ -296,6 +312,28 @@ export const usePlanner = create<PlannerState>()((set, get) => {
         editingId: null,
         editorAnchor: null,
       });
+    },
+
+    addQuick: (title) => {
+      const s = get();
+      const weekStart = startOfWeek(s.focusDate, s.weekStartsOn);
+      const weekEnd = addDays(weekStart, 6);
+      const today = todayKey();
+      const date =
+        s.view === 'day' ? s.focusDate : today >= weekStart && today <= weekEnd ? today : weekStart;
+
+      const span = 2; // 默认 1 小时
+      const start = nextFreeSlot(s.blocks, date, span);
+      const block: Block = {
+        id: uid(),
+        date,
+        start,
+        span,
+        title: title.slice(0, 200),
+        color: 'work',
+      };
+      commit([...s.blocks, block]);
+      return { date, start };
     },
 
     copyPreviousWeek: () => {

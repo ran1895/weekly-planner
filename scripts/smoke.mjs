@@ -485,6 +485,29 @@ check(
   (await evaluate('document.querySelectorAll(".day-col.today").length')) === 1,
 );
 
+// ---- 左上角快速新建 ----
+await evaluate(`document.querySelector('.quick-btn').click()`);
+await sleep(250);
+check('快速新建输入框出现', (await evaluate('!!document.querySelector(".quick-input")')) === true);
+
+await send('Input.insertText', { text: '写周报' });
+await key('Enter', 'Enter', 13);
+await sleep(350);
+
+const quick = await evaluate(`({
+  has: [...document.querySelectorAll('.block')].some(b => b.textContent.includes('写周报')),
+  toast: document.querySelector('.toast')?.textContent ?? null,
+  stillOpen: !!document.querySelector('.quick-input'),
+})`);
+check('快速新建插入任务块', quick.has === true, JSON.stringify(quick));
+check('快速新建提示落点', (quick.toast || '').includes('已添加到'), quick.toast);
+check('回车后保持打开便于连续录入', quick.stillOpen === true);
+await shot('quick-add');
+
+await key('Escape', 'Escape', 27);
+await sleep(200);
+check('Esc 关闭快速新建', (await evaluate('!!document.querySelector(".quick-input")')) === false);
+
 // ---- 深色 / 窄屏视觉回归 ----
 async function waitBlocks() {
   for (let i = 0; i < 80; i++) {

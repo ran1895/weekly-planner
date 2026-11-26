@@ -1,5 +1,6 @@
 import { addDays, isoWeek, monthDay, shortMonthDay, startOfWeek, weekdayName } from '../lib/time';
 import { DataMenu } from './DataMenu';
+import { QuickAdd } from './QuickAdd';
 import { usePlanner } from '../state/store';
 
 const Icon = ({ d }: { d: string }) => (
@@ -48,6 +49,8 @@ export function Toolbar() {
         <span className="brand-mark" />
         <span className="brand-name">周计划</span>
       </div>
+
+      <QuickAdd />
 
       <div className="toolbar-nav">
         <button
