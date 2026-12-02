@@ -55,6 +55,15 @@ cd android && gradlew assembleDebug
 
 产物：`mobile/android/app/build/outputs/apk/debug/app-debug.apk`（约 4.4 MB）
 
+**生成工程后必须跑一次这个**（`cap add android` 的模板是 `targetSdk 35`，而 Android 15 对 35+ 强制 edge-to-edge，状态栏会压住工具栏）：
+
+```bash
+cd mobile
+node scripts/patch-android.mjs 2 1.1    # 参数：versionCode / versionName
+```
+
+它做三件事：把 `targetSdkVersion` 降到 34、设置版本号、配好状态栏颜色（含深色模式）。脚本是幂等的，重复跑没问题。
+
 **三个要注意的**
 
 1. **这是 debug 签名**，只适合自己装，不能上架应用商店。装的时候要允许「安装未知来源应用」。
