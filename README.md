@@ -30,6 +30,12 @@ pnpm build      # 重新生成 dist/
 
 双击本地文件打开时没有这个能力（service worker 不支持 `file://`），除此之外功能完全一样。
 
+## 源码与发布
+
+- **源码**在 `source` 分支（从本地 `main` 推送：`git push origin main:source`）
+- **网页**目前仍由 `main` 分支根目录的构建产物提供（早期用网页上传的方式），切换成 Actions 自动部署是后续的事
+- **APK** 走 GitHub Releases：Releases → 新建 `v1.1` → 上传 `release/week-planner-v1.1.apk`，手机点链接即可下载
+
 ## 打包成 Android APK
 
 网页版可以直接打成真正的 APK，用 **Capacitor** 把 `dist` 整个塞进安装包——装完之后**完全离线**，不需要你的 GitHub Pages 在跑。
