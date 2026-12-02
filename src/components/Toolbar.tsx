@@ -49,40 +49,44 @@ export function Toolbar() {
         <span className="brand-name">周计划</span>
       </div>
 
-      <div className="toolbar-nav">
-        <button
-          className="icon-btn"
-          onClick={() => shift(-1)}
-          title={view === 'week' ? '上一周' : '前一天'}
-          aria-label="上一页"
-        >
-          <Icon d="M15 5l-7 7 7 7" />
-        </button>
-        <button className="btn ghost" onClick={goToday}>
-          今天
-        </button>
-        <button
-          className="icon-btn"
-          onClick={() => shift(1)}
-          title={view === 'week' ? '下一周' : '后一天'}
-          aria-label="下一页"
-        >
-          <Icon d="M9 5l7 7-7 7" />
-        </button>
-      </div>
+      {view !== 'review' && (
+        <>
+          <div className="toolbar-nav">
+            <button
+              className="icon-btn"
+              onClick={() => shift(-1)}
+              title={view === 'week' ? '上一周' : '前一天'}
+              aria-label="上一页"
+            >
+              <Icon d="M15 5l-7 7 7 7" />
+            </button>
+            <button className="btn ghost" onClick={goToday}>
+              今天
+            </button>
+            <button
+              className="icon-btn"
+              onClick={() => shift(1)}
+              title={view === 'week' ? '下一周' : '后一天'}
+              aria-label="下一页"
+            >
+              <Icon d="M9 5l7 7-7 7" />
+            </button>
+          </div>
 
-      <button
-        className="btn ghost copy-btn"
-        onClick={() => usePlanner.getState().copyPreviousWeek()}
-        title="把上一周的任务整周复制到当前显示的这一周"
-      >
-        <Icon d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2M6 8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z" />
-        复制上周
-      </button>
+          <button
+            className="btn ghost copy-btn"
+            onClick={() => usePlanner.getState().copyPreviousWeek()}
+            title="把上一周的任务整周复制到当前显示的这一周"
+          >
+            <Icon d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2M6 8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z" />
+            复制上周
+          </button>
+        </>
+      )}
 
       <div className="period">
-        <span className="period-main">{periodMain}</span>
-        <span className="period-sub">{periodSub}</span>
+        <span className="period-main">{view === 'review' ? '回顾' : periodMain}</span>
+        <span className="period-sub">{view === 'review' ? '时间花在哪了' : periodSub}</span>
       </div>
 
       <div className="toolbar-right">
@@ -102,6 +106,14 @@ export function Toolbar() {
             onClick={() => setView('day')}
           >
             日
+          </button>
+          <button
+            role="tab"
+            aria-selected={view === 'review'}
+            className={view === 'review' ? 'on' : ''}
+            onClick={() => setView('review')}
+          >
+            回顾
           </button>
         </div>
 

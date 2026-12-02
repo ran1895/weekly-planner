@@ -578,6 +578,47 @@ await sleep(250);
 await evaluate(`document.querySelector('.pool-chip .chip-btn:last-child').click()`);
 await sleep(250);
 check('池子里可删除任务', (await evaluate('document.querySelectorAll(".pool-chip").length')) === 0);
+// ---- 回顾 ----
+await evaluate(`[...document.querySelectorAll('.toolbar-right .seg button')][2].click()`);
+await sleep(450);
+
+const review = await evaluate(`({
+  exists: !!document.querySelector('.review'),
+  cards: document.querySelectorAll('.review-card').length,
+  bars: document.querySelectorAll('.review-bar-wrap').length,
+  calCells: document.querySelectorAll('.cal-cell').length,
+  dayRows: document.querySelectorAll('.review-day').length,
+  navHidden: document.querySelectorAll('.toolbar-nav').length === 0,
+})`);
+check('回顾视图渲染', review.exists && review.cards === 3, JSON.stringify(review));
+check('回顾时隐藏翻页控件', review.navHidden === true);
+check('趋势柱 8 根', review.bars === 8, String(review.bars));
+check('月历 42 格', review.calCells === 42, String(review.calCells));
+check('按天列表有内容', review.dayRows > 0, String(review.dayRows));
+
+await evaluate(`[...document.querySelectorAll('.seg-sm button')][1].click()`);
+await sleep(350);
+check(
+  '切到近 12 个月',
+  (await evaluate('document.querySelectorAll(".review-bar-wrap").length')) === 12,
+);
+
+const monthTitle = await evaluate('document.querySelector(".review-month-title")?.textContent');
+check('月历标题显示年月', /\d{4} 年 \d{1,2} 月/.test(monthTitle || ''), monthTitle);
+await shot('review-view');
+
+await evaluate(`document.querySelector('.review-day').click()`);
+await sleep(450);
+check('回顾里点日期跳到日视图', (await evaluate('!!document.querySelector(".day-wrap")')) === true);
+await shot('review');
+
+// 从日视图切回回顾，点月历里的一格
+await evaluate(`[...document.querySelectorAll('.toolbar-right .seg button')][2].click()`);
+await sleep(400);
+await evaluate(`document.querySelector('.cal-cell:not(.outside)').click()`);
+await sleep(400);
+check('月历格子可跳转', (await evaluate('!!document.querySelector(".day-wrap")')) === true);
+
 // ---- 深色 / 窄屏视觉回归 ----
 async function waitBlocks() {
   for (let i = 0; i < 80; i++) {

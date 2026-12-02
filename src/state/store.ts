@@ -3,7 +3,7 @@ import type { Block, ColorKey, Slot } from '../lib/types';
 import { SLOTS_PER_DAY, addDays, clamp, parseKey, startOfWeek, todayKey } from '../lib/time';
 import { loadState } from '../lib/storage';
 
-export type ViewMode = 'week' | 'day';
+export type ViewMode = 'week' | 'day' | 'review';
 
 export interface UndoEntry {
   before: Block[];

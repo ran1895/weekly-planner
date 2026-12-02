@@ -78,3 +78,27 @@ export const isoWeek = (key: string) => {
   const yearStart = Date.UTC(date.getUTCFullYear(), 0, 1);
   return Math.ceil(((date.getTime() - yearStart) / 86_400_000 + 1) / 7);
 };
+
+/** '2026-12-03' -> '2026-12-01' */
+export const startOfMonth = (key: string) => `${key.slice(0, 7)}-01`;
+
+/** 支持负数，返回该月 1 号 */
+export const addMonths = (key: string, n: number) => {
+  const [y, m] = key.split('-').map(Number);
+  const d = new Date(y, m - 1 + n, 1);
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-01`;
+};
+
+export const endOfMonth = (key: string) => {
+  const [y, m] = key.split('-').map(Number);
+  const d = new Date(y, m, 0);
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+};
+
+export const monthLabel = (key: string) => {
+  const [y, m] = key.split('-').map(Number);
+  return `${y} 年 ${m} 月`;
+};
+
+/** 该月 1 号是星期几（0=周日） */
+export const monthStartWeekday = (key: string) => parseKey(key).getDay();

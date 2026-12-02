@@ -3,6 +3,7 @@ import { Toolbar } from './components/Toolbar';
 import { TimeGrid } from './components/TimeGrid';
 import { DaySidebar } from './components/DaySidebar';
 import { EditPanel } from './components/EditPanel';
+import { ReviewView } from './components/ReviewView';
 import { TaskPool } from './components/TaskPool';
 import { Toast } from './components/Toast';
 import { SLOTS_PER_DAY, addDays, clamp, startOfWeek, weekDates } from './lib/time';
@@ -133,14 +134,14 @@ export default function App() {
     <div className="app">
       <Toolbar />
       <main className="main">
-        {view === 'week' ? (
-          <TimeGrid dates={dates} slotH={slotH} />
-        ) : (
+        {view === 'week' && <TimeGrid dates={dates} slotH={slotH} />}
+        {view === 'day' && (
           <div className="day-wrap">
             <TimeGrid dates={dates} slotH={slotH} />
             <DaySidebar />
           </div>
         )}
+        {view === 'review' && <ReviewView />}
       </main>
       <TaskPool slotH={slotH} />
       <EditPanel />

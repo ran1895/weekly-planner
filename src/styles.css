@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   --bg: #f4f5f7;
   --surface: #ffffff;
   --surface-2: #f6f7f9;
@@ -656,6 +656,146 @@ button { font-family: inherit; }
 }
 .hints-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--text-3); }
 
+/* ---------- 回顾 ---------- */
+
+.review {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  background: var(--surface);
+  padding: 20px 24px 40px;
+}
+.review-inner { max-width: 860px; margin: 0 auto; }
+.review-ranges { margin-bottom: 18px; }
+
+.review-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.review-card {
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 13px 15px;
+  min-width: 0;
+}
+.review-card-label { display: block; font-size: 11.5px; color: var(--text-3); }
+.review-card-value {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.review-card-sub { display: block; font-size: 11px; color: var(--text-3); margin-top: 2px; }
+
+.review-section { margin-top: 26px; }
+.review-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.seg-sm { padding: 2px; }
+.seg-sm button { padding: 3px 10px; font-size: 11.5px; }
+.review-month-nav { display: flex; align-items: center; gap: 2px; }
+
+/* 月历 */
+.cal-head { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 6px; }
+.cal-dow { text-align: center; font-size: 10.5px; color: var(--text-3); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.cal-cell {
+  position: relative;
+  height: 60px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  padding: 4px 5px;
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  color: var(--text);
+}
+.cal-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 0.1s ease;
+}
+.cal-cell.lv1 .cal-fill { opacity: 0.08; }
+.cal-cell.lv2 .cal-fill { opacity: 0.18; }
+.cal-cell.lv3 .cal-fill { opacity: 0.3; }
+.cal-cell.lv4 .cal-fill { opacity: 0.45; }
+.cal-num { position: relative; font-size: 11px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.cal-hours { position: relative; font-size: 10px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.cal-cell.outside { opacity: 0.32; }
+.cal-cell.today { border-color: var(--accent); }
+.cal-cell:hover { border-color: var(--accent); }
+.review-section-title { font-size: 12px; font-weight: 650; color: var(--text-2); margin-bottom: 10px; }
+.review-empty { font-size: 12.5px; color: var(--text-3); margin: 0; padding: 6px 0 14px; }
+
+.review-bars { display: flex; align-items: flex-end; gap: 8px; height: 118px; }
+.review-bar-wrap {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+.review-bar {
+  width: 100%;
+  border-radius: 5px 5px 3px 3px;
+  background: var(--accent);
+  opacity: 0.55;
+  transition: opacity 0.12s ease;
+}
+.review-bar-wrap:hover .review-bar { opacity: 1; }
+.review-bar.current { opacity: 0.95; }
+.review-bar-label { font-size: 10px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+.review-days { display: flex; flex-direction: column; gap: 1px; }
+.review-day {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  color: var(--text);
+}
+.review-day:hover { background: var(--surface-2); }
+.review-day-date { flex: 0 0 92px; font-size: 12.5px; font-weight: 600; }
+.review-day-dow { color: var(--text-3); font-weight: 400; margin-left: 6px; }
+.review-day-bar { flex: 1; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.review-day-fill { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+.review-day-meta {
+  flex: 0 0 auto;
+  font-size: 11.5px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 /* ---------- 响应式 ---------- */
 
 @media (max-width: 860px) {
@@ -677,8 +817,16 @@ button { font-family: inherit; }
   .period { min-width: 0; }
   .period-main { font-size: 13px; }
   .toolbar { gap: 4px; padding: 7px 8px; }
-  .seg button { padding: 4px 11px; }
+  .seg button { padding: 4px 9px; }
   .btn.ghost { padding: 5px 8px; }
+  .review { padding: 14px 12px 32px; }
+  .review-card { padding: 10px 11px; }
+  .review-card-value { font-size: 16px; }
+  .review-day-date { flex-basis: 84px; font-size: 12px; }
+  .review-day-meta { font-size: 11px; }
+  .cal-head, .cal-grid { gap: 4px; }
+  .cal-hours { display: none; }
+  .cal-cell { padding: 3px 4px; height: 46px; }
 }
 
 /* ---------- 深色 ---------- */
