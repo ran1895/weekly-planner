@@ -1,2 +1,3 @@
-onlyBuiltDependencies:
+﻿onlyBuiltDependencies:
   - esbuild
+strictDepBuilds: false
