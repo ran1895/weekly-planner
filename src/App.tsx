@@ -3,6 +3,7 @@ import { Toolbar } from './components/Toolbar';
 import { TimeGrid } from './components/TimeGrid';
 import { DaySidebar } from './components/DaySidebar';
 import { EditPanel } from './components/EditPanel';
+import { TaskPool } from './components/TaskPool';
 import { Toast } from './components/Toast';
 import { SLOTS_PER_DAY, addDays, clamp, startOfWeek, weekDates } from './lib/time';
 import { saveState } from './lib/storage';
@@ -19,16 +20,6 @@ function nudge(block: Block, dayDelta: number, slotDelta: number) {
   st.endTx();
 }
 
-const Hints = () => (
-  <div className="hints">
-    <span>双击空格新建</span>
-    <span className="hints-dot" />
-    <span>拖动移动 · 拖边改时长</span>
-    <span className="hints-dot" />
-    <span>双击 / 右击 / 长按编辑</span>
-  </div>
-);
-
 export default function App() {
   const view = usePlanner((s) => s.view);
   const focusDate = usePlanner((s) => s.focusDate);
@@ -39,7 +30,6 @@ export default function App() {
 
   const slotH = roomy ? 30 : 20;
   const dates = view === 'week' ? weekDates(startOfWeek(focusDate, weekStartsOn)) : [focusDate];
-  const showHints = blocks.length === 0 && !demo;
 
   useEffect(() => {
     if (demo) return;
@@ -152,7 +142,7 @@ export default function App() {
           </div>
         )}
       </main>
-      {showHints && <Hints />}
+      <TaskPool slotH={slotH} />
       <EditPanel />
       <Toast />
     </div>

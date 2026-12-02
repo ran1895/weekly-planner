@@ -115,7 +115,7 @@ const initial = await evaluate(`({
   today: document.querySelectorAll('.day-col.today').length,
   nowLine: document.querySelectorAll('.now-line').length,
   axis: document.querySelectorAll('.axis-label').length,
-  hint: !!document.querySelector('.hints'),
+  hint: !!document.querySelector('.pool'),
   overflowY: (() => { const el = document.querySelector('.grid-scroll'); return el.scrollHeight > el.clientHeight; })(),
 })`);
 
@@ -123,7 +123,7 @@ check('周视图渲染 7 天', initial.cols === 7 && initial.heads === 7, JSON.s
 check('时间块渲染', initial.blocks >= 20, `${initial.blocks} 块`);
 check('今天高亮 + 当前时间线', initial.today === 1 && initial.nowLine === 1);
 check('时间轴 24 个刻度', initial.axis === 24);
-check('示例模式隐藏空提示', initial.hint === false);
+check('待办池渲染', initial.hint === true);
 check('24 小时可滚动', initial.overflowY === true);
 
 // ---- 双击打开编辑面板 ----
@@ -286,7 +286,7 @@ for (let i = 0; i < 60; i++) {
 }
 await sleep(300);
 
-check('空状态显示操作提示', (await evaluate('!!document.querySelector(".hints")')) === true);
+check('空状态显示待办池提示', (await evaluate('!!document.querySelector(".pool-empty")')) === true);
 check('空状态无时间块', (await evaluate('document.querySelectorAll(".block").length')) === 0);
 
 const spot = await evaluate(`(() => {
@@ -485,50 +485,99 @@ check(
   (await evaluate('document.querySelectorAll(".day-col.today").length')) === 1,
 );
 
-// ---- 左上角快速新建（带时间选择）----
-await evaluate(`document.querySelector('.quick-btn').click()`);
-await sleep(250);
-const qa = await evaluate(`({
-  input: !!document.querySelector('.quick-input'),
-  date: document.querySelector('.quick-row input[type=date]')?.value ?? null,
-  time: document.querySelector('.quick-pop input[type=time]')?.value ?? null,
-})`);
-check('快速新建面板含日期与时间', qa.input && !!qa.date && !!qa.time, JSON.stringify(qa));
+// ---- 待办池 ----
+const blockCountBefore = await evaluate('document.querySelectorAll(".block").length');
 
-const targetDate = await evaluate(`document.querySelectorAll('.day-col')[2].dataset.date`);
-await evaluate(`(() => {
-  const set = (el, v) => {
-    const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
-    d.set.call(el, v);
-    el.dispatchEvent(new Event('input', { bubbles: true }));
-  };
-  set(document.querySelector('.quick-row input[type=date]'), ${JSON.stringify(targetDate)});
-  set(document.querySelector('.quick-pop input[type=time]'), '15:00');
-})()`);
-await sleep(150);
-
+await evaluate(`document.querySelector('.pool-input').focus()`);
 await send('Input.insertText', { text: '写周报' });
 await key('Enter', 'Enter', 13);
-await sleep(350);
+await sleep(300);
 
-const placed = await evaluate(`(() => {
+const pool1 = await evaluate(`({
+  chips: document.querySelectorAll('.pool-chip').length,
+  title: document.querySelector('.pool-chip-title')?.textContent ?? null,
+  blocks: document.querySelectorAll('.block').length,
+})`);
+check('待办池可录入任务', pool1.chips === 1 && pool1.title === '写周报', JSON.stringify(pool1));
+check('入池后不占格子', pool1.blocks === blockCountBefore, `${blockCountBefore} -> ${pool1.blocks}`);
+
+// 拖入格子
+const from = await evaluate(`(() => {
+  const r = document.querySelector('.pool-chip').getBoundingClientRect();
+  return { x: r.left + 30, y: r.top + r.height / 2 };
+})()`);
+const to = await evaluate(`(() => {
+  const col = document.querySelectorAll('.day-col')[5];
+  const r = col.getBoundingClientRect();
+  const y = Math.max(160, Math.min(r.top + 320, innerHeight - 120));
+  return { x: r.left + r.width / 2, y, date: col.dataset.date };
+})()`);
+
+await drag(from.x, from.y, to.x, to.y, 8);
+await sleep(400);
+
+const afterDrag = await evaluate(`(() => {
   const el = [...document.querySelectorAll('.block')].find(b => b.textContent.includes('写周报'));
-  if (!el) return null;
-  return { date: el.parentElement.dataset.date, top: el.style.top, toast: document.querySelector('.toast')?.textContent ?? null };
+  return {
+    chips: document.querySelectorAll('.pool-chip').length,
+    blocks: document.querySelectorAll('.block').length,
+    date: el ? el.parentElement.dataset.date : null,
+    toast: document.querySelector('.toast')?.textContent ?? null,
+  };
 })()`);
 check(
-  '快速新建按指定日期与时间落位',
-  placed?.date === targetDate && placed?.top === '601px',
-  JSON.stringify(placed),
+  '从池子拖进格子生成时间块',
+  afterDrag.blocks === blockCountBefore + 1 && afterDrag.date === to.date,
+  JSON.stringify(afterDrag),
 );
-check('快速新建提示落点', (placed?.toast || '').includes('已添加到'), placed?.toast);
-check('回车后保持打开便于连续录入', (await evaluate('!!document.querySelector(".quick-input")')) === true);
-await shot('quick-add');
+check('拖出后池子清空', afterDrag.chips === 0, String(afterDrag.chips));
+check('落位有提示', (afterDrag.toast || '').includes('已安排到'), afterDrag.toast);
+await shot('pool');
 
-await key('Escape', 'Escape', 27);
-await sleep(200);
-check('Esc 关闭快速新建', (await evaluate('!!document.querySelector(".quick-input")')) === false);
+// 再拖回池子
+const backFrom = await evaluate(`(() => {
+  const el = [...document.querySelectorAll('.block')].find(b => b.textContent.includes('写周报'));
+  const r = el.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+})()`);
+const backTo = await evaluate(`(() => {
+  const r = document.querySelector('.pool').getBoundingClientRect();
+  return { x: r.left + 120, y: r.top + 30 };
+})()`);
+await drag(backFrom.x, backFrom.y, backTo.x, backTo.y, 8);
+await sleep(400);
 
+const back = await evaluate(`({
+  chips: document.querySelectorAll('.pool-chip').length,
+  blocks: document.querySelectorAll('.block').length,
+  title: document.querySelector('.pool-chip-title')?.textContent ?? null,
+})`);
+check(
+  '从格子拖回池子',
+  back.blocks === blockCountBefore && back.chips === 1 && back.title === '写周报',
+  JSON.stringify(back),
+);
+
+// ⤓ 一键安排
+await evaluate(`document.querySelector('.pool-chip .chip-btn').click()`);
+await sleep(350);
+const scheduled = await evaluate(`({
+  chips: document.querySelectorAll('.pool-chip').length,
+  blocks: document.querySelectorAll('.block').length,
+  toast: document.querySelector('.toast')?.textContent ?? null,
+})`);
+check(
+  '池子里的任务可一键安排',
+  scheduled.chips === 0 && scheduled.blocks === blockCountBefore + 1,
+  JSON.stringify(scheduled),
+);
+
+// 删除
+await key('z', 'KeyZ', 90, 2);
+await sleep(250);
+await evaluate(`document.querySelector('.pool-chip .chip-btn:last-child').click()`);
+await sleep(250);
+check('池子里可删除任务', (await evaluate('document.querySelectorAll(".pool-chip").length')) === 0);
 // ---- 深色 / 窄屏视觉回归 ----
 async function waitBlocks() {
   for (let i = 0; i < 80; i++) {
@@ -558,19 +607,19 @@ await shot('mobile');
 const narrow = await evaluate(`(() => {
   const el = document.querySelector('.grid-scroll');
   const tb = document.querySelector('.toolbar');
-  const qb = document.querySelector('.quick-btn');
-  const qr = qb ? qb.getBoundingClientRect() : null;
+  const pool = document.querySelector('.pool');
+  const pr = pool ? pool.getBoundingClientRect() : null;
   return {
     hScroll: el.scrollWidth > el.clientWidth,
     chart: document.querySelectorAll('.head-cell').length,
     toolbarFits: tb.scrollWidth <= tb.clientWidth + 1,
     toolbarH: tb.getBoundingClientRect().height,
-    quickVisible: !!qr && qr.width > 0 && qr.left >= 0 && qr.right <= innerWidth + 1,
+    poolVisible: !!pr && pr.width > 0 && pr.height > 40 && pr.bottom <= innerHeight + 1,
   };
 })()`);
 check('窄屏周视图横向滚动兜底', narrow.hScroll === true && narrow.chart === 7, JSON.stringify(narrow));
 check('窄屏工具栏不溢出', narrow.toolbarFits === true && narrow.toolbarH < 70, JSON.stringify(narrow));
-check('窄屏下加号可见可点', narrow.quickVisible === true, JSON.stringify(narrow));
+check('窄屏下待办池可见', narrow.poolVisible === true, JSON.stringify(narrow));
 
 // 窄屏没有工具栏的行高按钮，必须能从 ⋯ 菜单切换
 await evaluate(`document.querySelector('.menu .icon-btn').click()`);

@@ -12,6 +12,8 @@ interface Props {
 
 type Mode = 'idle' | 'pending' | 'move' | 'resize-top' | 'resize-bottom' | 'longpress';
 
+type DropTarget = { kind: 'grid'; date: string; start: number } | { kind: 'pool' };
+
 interface Gesture {
   mode: Mode;
   pid: number;
@@ -22,10 +24,15 @@ interface Gesture {
   base: Block;
   grabSlot: number;
   timer: number | null;
-  target: { date: string; start: number } | null;
+  target: DropTarget | null;
 }
 
 const cx = (...parts: (string | false | undefined | null)[]) => parts.filter(Boolean).join(' ');
+
+/** 拖动时高亮待办池 */
+const setPoolActive = (on: boolean) => {
+  document.querySelector('.pool')?.classList.toggle('drop-active', on);
+};
 
 export function BlockChip({ block, col, cols, slotH }: Props) {
   const inline = usePlanner((s) => s.inlineId === block.id);
@@ -86,6 +93,15 @@ export function BlockChip({ block, col, cols, slotH }: Props) {
       setOffset({ dx: e.clientX - g.x0, dy: e.clientY - g.y0 });
 
       const els = document.elementsFromPoint(e.clientX, e.clientY) as HTMLElement[];
+
+      // 拖到底部待办池 = 收回未排期
+      if (els.some((el) => el.dataset?.pool === '1')) {
+        g.target = { kind: 'pool' };
+        setPoolActive(true);
+        return;
+      }
+      setPoolActive(false);
+
       const colEl = els.find((el) => el.dataset?.date);
       if (!colEl) {
         g.target = null;
@@ -97,7 +113,7 @@ export function BlockChip({ block, col, cols, slotH }: Props) {
         0,
         SLOTS_PER_DAY - g.base.span,
       );
-      g.target = { date: colEl.dataset.date!, start };
+      g.target = { kind: 'grid', date: colEl.dataset.date!, start };
       return;
     }
 
@@ -124,7 +140,12 @@ export function BlockChip({ block, col, cols, slotH }: Props) {
     const st = usePlanner.getState();
 
     if (g.mode === 'move') {
-      if (g.target && (g.target.date !== g.base.date || g.target.start !== g.base.start)) {
+      if (g.target?.kind === 'pool') {
+        if (g.base.date !== '') st.updateBlock(block.id, { date: '' });
+      } else if (
+        g.target?.kind === 'grid' &&
+        (g.target.date !== g.base.date || g.target.start !== g.base.start)
+      ) {
         st.updateBlock(block.id, { date: g.target.date, start: g.target.start });
       }
       st.endTx();
@@ -132,6 +153,7 @@ export function BlockChip({ block, col, cols, slotH }: Props) {
       st.endTx();
     }
 
+    setPoolActive(false);
     gesture.current = null;
     setOffset(null);
 

@@ -66,15 +66,14 @@ export interface PlannerState {
   replaceBlocks: (blocks: Block[]) => void;
   /** 把当前所看这一周的上一周任务整周复制过来 */
   copyPreviousWeek: () => void;
-  /** 快速新建的默认落点：哪天、哪个槽位 */
-  quickDefaults: () => { date: string; start: number };
-  /** 按给定时间新建；时间越界会自动收敛 */
-  addQuick: (input: {
-    title: string;
-    date: string;
-    start: number;
-    span: number;
-  }) => { date: string; start: number } | null;
+  /** 往待办池里加一条（date 为空 = 未排期） */
+  addPoolTask: (title: string) => void;
+  /** 把池子里的任务放到格子上 */
+  scheduleTask: (id: string, date: string, start: number) => void;
+  /** 放到当前日期的第一个空档 */
+  scheduleToNextFree: (id: string) => { date: string; start: number } | null;
+  /** 从格子收回池子 */
+  unschedule: (id: string) => void;
 
   seedDemo: (transient?: boolean) => void;
 }
@@ -321,33 +320,52 @@ export const usePlanner = create<PlannerState>()((set, get) => {
       });
     },
 
-    quickDefaults: () => {
+    addPoolTask: (title) => {
+      const text = title.trim();
+      if (!text) return;
       const s = get();
+      const task: Block = {
+        id: uid(),
+        date: '', // 空日期 = 在待办池里
+        start: 0,
+        span: 2,
+        title: text.slice(0, 200),
+        color: 'misc',
+      };
+      commit([...s.blocks, task]);
+    },
+
+    scheduleTask: (id, date, start) => {
+      const s = get();
+      const task = s.blocks.find((b) => b.id === id);
+      if (!task) return;
+      const span = clamp(task.span, 1, SLOTS_PER_DAY);
+      const safeStart = clamp(start, 0, SLOTS_PER_DAY - span);
+      commit(
+        s.blocks.map((b) =>
+          b.id === id ? { ...b, date, start: safeStart, span, color: b.color === 'misc' ? 'work' : b.color } : b,
+        ),
+      );
+    },
+
+    scheduleToNextFree: (id) => {
+      const s = get();
+      const task = s.blocks.find((b) => b.id === id);
+      if (!task) return null;
       const weekStart = startOfWeek(s.focusDate, s.weekStartsOn);
       const weekEnd = addDays(weekStart, 6);
       const today = todayKey();
       const date =
         s.view === 'day' ? s.focusDate : today >= weekStart && today <= weekEnd ? today : weekStart;
-      return { date, start: nextFreeSlot(s.blocks, date, 2) };
+      const start = nextFreeSlot(s.blocks, date, clamp(task.span, 1, SLOTS_PER_DAY));
+      get().scheduleTask(id, date, start);
+      return { date, start };
     },
 
-    addQuick: ({ title, date, start, span }) => {
+    unschedule: (id) => {
       const s = get();
-      const text = title.trim();
-      if (!text) return null;
-
-      const safeSpan = clamp(span, 1, SLOTS_PER_DAY);
-      const safeStart = clamp(start, 0, SLOTS_PER_DAY - safeSpan);
-      const block: Block = {
-        id: uid(),
-        date,
-        start: safeStart,
-        span: safeSpan,
-        title: text.slice(0, 200),
-        color: 'work',
-      };
-      commit([...s.blocks, block]);
-      return { date, start: safeStart };
+      if (!s.blocks.some((b) => b.id === id)) return;
+      commit(s.blocks.map((b) => (b.id === id ? { ...b, date: '' } : b)));
     },
 
     copyPreviousWeek: () => {

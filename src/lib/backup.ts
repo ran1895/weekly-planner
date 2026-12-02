@@ -60,9 +60,14 @@ export function parseBackup(text: string): Block[] {
     if (!item || typeof item !== 'object') continue;
     const b = item as Record<string, unknown>;
 
-    if (typeof b.date !== 'string' || !DATE_RE.test(b.date)) continue;
-    const start = Math.trunc(Number(b.start));
-    if (!Number.isFinite(start) || start < 0 || start >= SLOTS_PER_DAY) continue;
+    // date 为空字符串 = 未排期的待办，允许导入
+    const date =
+      typeof b.date === 'string' && (b.date === '' || DATE_RE.test(b.date)) ? b.date : null;
+    if (date === null) continue;
+
+    const rawStart = Math.trunc(Number(b.start));
+    if (date !== '' && (!Number.isFinite(rawStart) || rawStart < 0 || rawStart >= SLOTS_PER_DAY)) continue;
+    const start = date === '' ? 0 : rawStart;
 
     let span = Math.trunc(Number(b.span));
     if (!Number.isFinite(span) || span < 1) span = 2;
@@ -74,7 +79,7 @@ export function parseBackup(text: string): Block[] {
 
     out.push({
       id,
-      date: b.date,
+      date,
       start,
       span,
       title: typeof b.title === 'string' ? b.title.slice(0, 200) : '',
