@@ -30,6 +30,39 @@ pnpm build      # 重新生成 dist/
 
 双击本地文件打开时没有这个能力（service worker 不支持 `file://`），除此之外功能完全一样。
 
+## 打包成 Android APK
+
+网页版可以直接打成真正的 APK，用 **Capacitor** 把 `dist` 整个塞进安装包——装完之后**完全离线**，不需要你的 GitHub Pages 在跑。
+
+**前提**：JDK 21、Android SDK（含 platform-35 与 build-tools）
+
+```bash
+# 1. 先构建网页
+pnpm build
+
+# 2. 生成/更新 Android 工程（第一次才需要 cap add android）
+cd mobile
+pnpm install
+pnpm exec cap add android          # 只需一次
+cp -r ../dist/* www/               # 把最新构建同步进去
+pnpm exec cap sync android
+
+# 3. 编译
+set JAVA_HOME=<你的 JDK 21 路径>
+set ANDROID_HOME=<你的 Android SDK 路径>
+cd android && gradlew assembleDebug
+```
+
+产物：`mobile/android/app/build/outputs/apk/debug/app-debug.apk`（约 4.4 MB）
+
+**三个要注意的**
+
+1. **这是 debug 签名**，只适合自己装，不能上架应用商店。装的时候要允许「安装未知来源应用」。
+2. **APK 里的数据和浏览器里的数据是两套**。想让手机 App 用上现有安排：浏览器里 `⋯ → 导出备份`，App 里 `⋯ → 导入备份`。
+3. **升级要保证签名一致**。debug 签名用的是本机 `~/.android/debug.keystore`，换电脑重新打包会导致签名不同、无法覆盖安装（只能卸载重装，数据会丢）。想长期维护，就固定用同一台机器打包，或者生成一个正式的 release keystore。
+
+包名是 `com.ran1895.weekplanner`，桌面显示名「周计划」。
+
 ## 部署到 GitHub Pages（推荐）
 
 仓库已配好 `.github/workflows/deploy.yml`，推送到 `main` 即自动构建发布。

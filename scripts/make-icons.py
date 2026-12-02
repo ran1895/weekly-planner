@@ -53,3 +53,22 @@ icon = Image.alpha_composite(icon, Image.composite(bars, Image.new("RGBA", (S, S
 for size, name in [(512, "icon-512.png"), (192, "icon-192.png"), (180, "apple-touch-icon.png")]:
     icon.resize((size, size), Image.LANCZOS).save(os.path.join(OUT, name), optimize=True)
     print("wrote", name, size)
+
+# Android 打包用的 1024 主图
+APP_DIR = os.path.join(HERE, "..", "mobile", "assets")
+os.makedirs(APP_DIR, exist_ok=True)
+icon.resize((1024, 1024), Image.LANCZOS).save(os.path.join(APP_DIR, "icon.png"), optimize=True)
+print("wrote mobile/assets/icon.png 1024")
+
+# Android 自适应图标：满幅渐变当背景，白条单独当前景（系统自己裁形状）
+grad.convert("RGBA").save(os.path.join(APP_DIR, "icon-background.png"), optimize=True)
+
+bbox = bars.getbbox()
+crop = bars.crop(bbox)
+target = int(S * 0.52)
+scale = min(target / crop.width, target / crop.height)
+scaled = crop.resize((max(1, int(crop.width * scale)), max(1, int(crop.height * scale))), Image.LANCZOS)
+fg = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+fg.alpha_composite(scaled, ((S - scaled.width) // 2, (S - scaled.height) // 2))
+fg.save(os.path.join(APP_DIR, "icon-foreground.png"), optimize=True)
+print("wrote mobile/assets/icon-background.png + icon-foreground.png")

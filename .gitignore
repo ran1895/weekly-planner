@@ -2,3 +2,9 @@ node_modules/
 dist/
 .shots/
 *.local
+
+# Capacitor / Android 构建产物（按 README 里的命令可重新生成）
+mobile/node_modules/
+mobile/www/
+mobile/android/
+release/

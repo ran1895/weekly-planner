@@ -1,0 +1,19 @@
+{
+  "name": "week-planner-mobile",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "周计划的 Android 壳（Capacitor：把 dist 整个打进 APK，离线可用）",
+  "scripts": {
+    "sync": "cap sync android",
+    "build:apk": "cap sync android && cd android && gradlew.bat assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7",
+    "@capacitor/core": "^7"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^7"
+  }
+}
